@@ -153,9 +153,10 @@ with tab_wallet:
             st.altair_chart(
                 alt.Chart(contrib.reset_index(drop=True)).mark_bar().encode(
                     x=alt.X("katki:Q", title="Risk skoruna katkı"),
-                    y=alt.Y("ozellik:N", sort=None, title=None),
+                    y=alt.Y("ozellik:N", sort=None, title=None, axis=alt.Axis(labelLimit=320)),
                     color=alt.condition("datum.katki > 0", alt.value("#d62728"), alt.value("#1f77b4")),
-                    tooltip=[alt.Tooltip("ozellik:N", title="Özellik"), alt.Tooltip("katki:Q", format="+.3f", title="Katkı")])
+                    tooltip=[alt.Tooltip("ozellik:N", title="Özellik"), alt.Tooltip("deger:Q", format=",.3g", title="Değer"),
+                             alt.Tooltip("katki:Q", format="+.3f", title="Katkı")])
                 .properties(height=260), use_container_width=True)
             st.caption("Kırmızı çubuklar riski artıran, mavi çubuklar azaltan etkenlerdir. Katkılar, kalibrasyon "
                        "öncesi model skoruna göredir; sıralama ve yön kalibre skorla aynıdır.")
