@@ -203,5 +203,12 @@ Her ay, model yalnızca o aydan önceki veriyle yeniden eğitildi; eğitim ile t
 
 Random Forest'ın kurala üstünlüğü haftalara göre blok bootstrap ile anlamlı:
 PR-AUC farkı **+0,090** [%95 GA: 0,070 – 0,109], isabet farkı **+4,6 puan** [3,3 – 5,9].
+
+**Hiperparametre ayarı** (her ay eğitim penceresinin son 8 haftasında, test ayına bakmadan) başarıyı artırmadı:
+ayarlı Random Forest ve ayarlı LightGBM, varsayılan Random Forest'tan istatistiksel olarak ayırt edilemedi.
+Bu yüzden panel, parametreleri önceden sabitlenmiş varsayılan Random Forest'ı kullanıyor.
+
+**Eğitimde hiç görülmemiş balinalarda** da model kuralın iki katı başarılı (PR-AUC 0,347'ye karşı 0,173):
+başarı belirli adresleri tanımaktan değil, davranış kalıplarından geliyor.
 """)
     st.caption("Ayrıntılar ve sınırlamalar: docs/model_sonuclari.md, docs/fiyat_etkisi.md")

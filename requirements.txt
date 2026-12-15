@@ -6,3 +6,5 @@ db-dtypes==1.8.0
 scikit-learn==1.9.1
 requests==2.34.2
 shap==0.51.0
+lightgbm==4.7.0
+streamlit==1.68.0

@@ -123,3 +123,43 @@ Model, **eğitimde hiç görmediği balinalarda** da kuralın iki katı başarı
 - **Model seçimi:** Üç model aynı test dönemi üzerinde karşılaştırıldı ve en iyisi raporlandı. Hiperparametreler önceden sabitlendi, test sonuçlarına göre ayarlanmadı; bu yüzden seçim yanlılığı küçük.
 - **Sonradan bilinen bilgiyle etiketleme:** Yatırma adresi, borsa iç cüzdanı ve kontrat sınıflandırmaları 2022–2024'ün tamamındaki davranışa ve 2026'daki Arkham etiketlerine dayanıyor. Hedef değişken için bu kabul edilebilir (gerçeğin en iyi tanımı). Ancak borsa akışı özellikleri ve balina evreni de bu sınıflandırmayı kullandığı için küçük bir geleceğe bakma etkisi olabilir. Sıkı bir test için sınıflandırmanın her ay yalnızca o aya kadarki veriyle yeniden yapılması gerekir.
 - **Tek token ve tek dönem:** Sonuçlar LINK ve 2023–2024 piyasasına ait.
+
+## Hiperparametre ayarı
+
+Script: [src/tune_evaluate.py](../src/tune_evaluate.py) → `data/processed/predictions_tuned.parquet`, `tuning_choices.csv`
+
+**Yöntem (teste bakmadan seçim):** Her test ayı için eğitim penceresinin son 8 haftası iç doğrulama kümesi olarak ayrıldı (araya 1 haftalık boşlukla). Parametre ızgarası iç eğitimde eğitilip iç doğrulamada PR-AUC ile karşılaştırıldı. Seçilen parametrelerle model tüm eğitim penceresinde yeniden eğitildi (RF ve LightGBM isotonic kalibrasyonla). Test ayı seçimde hiç kullanılmadı.
+
+| Model | Izgara |
+|---|---|
+| Logistic Regression | C ∈ {0,01; 0,1; 1} |
+| Random Forest | min_samples_leaf ∈ {5, 20, 50, 100} × max_features ∈ {sqrt, 0,5} |
+| LightGBM | num_leaves ∈ {15, 31, 63} × min_child_samples ∈ {20, 100} (300 ağaç, öğrenme oranı 0,05) |
+
+**Sonuçlar (78.000 örneklem dışı tahmin):**
+
+| Model | PR-AUC | Precision@50 | Recall@50 | Beklenmedik Recall@50 |
+|---|---:|---:|---:|---:|
+| Kural tabanlı | 0,239 | 0,132 | 0,435 | 0,001 |
+| **Random Forest (varsayılan)** | **0,329** | **0,178** | 0,567 | 0,232 |
+| Random Forest (ayarlı) | 0,321 | 0,174 | 0,558 | 0,219 |
+| LightGBM (ayarlı) | 0,319 | 0,178 | 0,569 | 0,266 |
+| Logistic Regression (ayarlı) | 0,309 | 0,165 | 0,533 | 0,185 |
+
+**Varsayılan Random Forest'a göre fark** (haftalara göre blok bootstrap, 1.000 örneklem, ortalama [%95 GA]):
+
+| Model | PR-AUC farkı | Precision@50 farkı |
+|---|---|---|
+| Random Forest (ayarlı) | −0,008 [−0,018; +0,001] | −0,004 [−0,009; +0,001] |
+| LightGBM (ayarlı) | −0,010 [−0,026; +0,009] | 0,000 [−0,006; +0,006] |
+| Logistic Regression (ayarlı) | −0,019 [−0,035; −0,003] | −0,013 [−0,021; −0,004] |
+
+**Yorum:**
+
+- **Ayar başarıyı artırmadı.** Ayarlı Random Forest ve LightGBM, varsayılan Random Forest'tan istatistiksel olarak ayırt edilemiyor (güven aralıkları sıfırı içeriyor). Logistic Regression anlamlı biçimde geride kalıyor.
+- **Seçilen parametreler aydan aya değişiyor** (ör. Random Forest'ta 5 farklı kombinasyon seçildi). 8 haftalık iç doğrulama kümesinde ~100 pozitif var; kombinasyonlar arasındaki farklar bu gürültünün içinde kalıyor.
+- **Seçimden kaynaklanan iyimserlik:** Seçilen parametrelerin iç doğrulama PR-AUC'u (RF 0,370, LightGBM 0,364) test sonuçlarından yüksek. Bu, aynı kümede seçim yapıp ölçmenin yarattığı beklenen iyimserlik ve test ayının seçimde kullanılmamasının neden önemli olduğunu gösteriyor.
+- **Önceden sabitlenen varsayılan parametreler** (`min_samples_leaf=20`, `max_features="sqrt"`) zaten ızgaranın iyi bölgesinde. Bu, önceki sonuçların şanslı bir parametre seçiminden kaynaklanmadığını da doğruluyor.
+- LightGBM beklenmedik satışlarda daha yüksek bir oran yakaladı (%26,6'ya karşı %23,2), ama genel metriklerde fark yok.
+
+**Karar:** Son model **varsayılan Random Forest** olarak kalıyor. Daha basit, eşit derecede iyi ve parametreleri test sonuçlarından bağımsız olarak önceden belirlendi.
