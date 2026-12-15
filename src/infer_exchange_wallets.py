@@ -58,7 +58,6 @@ def main() -> None:
         SELECT address, split_part(name, ':', 1), name, 'manual', category
         FROM read_csv_auto('{OVERRIDES}') WHERE category IN ('exchange', 'unknown_sink')
     """)
-    con.execute(f"CREATE TABLE contracts AS SELECT address FROM '{CONTRACTS}'")
 
     # --- 1. Toplama noktaları ve sıcak cüzdanlar ---------------------------------------
     con.execute(f"""
@@ -75,6 +74,13 @@ def main() -> None:
     """)
     con.sql("SELECT * FROM targets WHERE address NOT IN (SELECT address FROM known) "
             "ORDER BY feeders DESC").write_csv(str(TARGETS_OUT))
+
+    # Kontrat listesi, toplama noktalarına ihtiyaç duyar (src/flag_contracts.py). İlk
+    # çalıştırmada yalnızca toplama noktaları yazılır; kontratlar çekildikten sonra tekrar çalıştırılır.
+    if not CONTRACTS.exists():
+        print(f"{TARGETS_OUT.name} yazıldı. {CONTRACTS.name} yok: önce src/flag_contracts.py çalıştırılmalı.")
+        return
+    con.execute(f"CREATE TABLE contracts AS SELECT address FROM '{CONTRACTS}'")
 
     con.execute("""
         CREATE TABLE hot AS

@@ -34,6 +34,7 @@ from config import CEX_LABELS, PROCESSED_DIR, RAW_DIR
 
 TRANSFERS = RAW_DIR / "link_transfers_2022_10_2024_12.parquet"
 STABLE = RAW_DIR / "stablecoin_inflows_2022_12_2024_12.parquet"
+STABLE_WALLETS = RAW_DIR / "stablecoin_inflows_2022_12_2024_12_wallets.parquet"
 PRICES = RAW_DIR / "link_price_daily.parquet"
 LABELS = PROCESSED_DIR / "labels.parquet"
 OUT = PROCESSED_DIR / "features.parquet"
@@ -105,20 +106,13 @@ def main() -> None:
     """)
 
     # --- Stablecoin girişleri -----------------------------------------------------------
-    # Stablecoin çekimi (sql/03), kodlu kontratlar evrenden çıkarılmadan önceki evren
-    # listesiyle yapıldı. Liste: o tanımla haftalık ilk 1.000'e giren adresler. Listede olup
-    # giriş almamış adres 0, listede olmayan (sonradan evrene giren 78 adres) NaN olur.
-    con.execute(f"""
-        CREATE TABLE stable_list AS
-        SELECT DISTINCT address FROM (
-            SELECT w.address, ROW_NUMBER() OVER (PARTITION BY w.week ORDER BY w.balance DESC) AS rk
-            FROM '{PROCESSED_DIR / 'weekly_balances.parquet'}' w
-            JOIN '{PROCESSED_DIR / 'address_registry.parquet'}' r USING (address)
-            WHERE (r.in_universe OR r.category = 'contract_other') AND w.week <= DATE '2024-12-23'
-        ) WHERE rk <= 1000
-    """)
-    n_list = con.sql("SELECT COUNT(*) FROM stable_list").fetchone()[0]
-    assert n_list == 3746, f"stablecoin cüzdan listesi yeniden kurulamadı: {n_list} != 3746"
+    # Stablecoin çekiminde (sql/03) sorgulanan cüzdan listesi src/extract.py tarafından
+    # kaydedilir. Listede olup giriş almamış adres 0, listede olmayan adres NaN olur.
+    # (İlk çekim, kodlu kontratlar evrenden çıkarılmadan önceki 3.746 adreslik listeyle yapıldı;
+    # sonradan evrene giren 78 adreste bu yüzden NaN vardır.)
+    if not STABLE_WALLETS.exists():
+        raise SystemExit(f"{STABLE_WALLETS.name} yok: stablecoin çekiminin cüzdan listesi gerekli.")
+    con.execute(f"CREATE TABLE stable_list AS SELECT DISTINCT address FROM '{STABLE_WALLETS}'")
     con.execute(f"""
         CREATE TABLE f_stable AS
         SELECT o.week, o.address,
