@@ -2,6 +2,8 @@
 
 [English](README.md) · **Türkçe**
 
+**Canlı panel:** [whale-cex-risk-ilp8fbuzqwaf2zq7loyz4p.streamlit.app](https://whale-cex-risk-ilp8fbuzqwaf2zq7loyz4p.streamlit.app)
+
 Ham Ethereum transfer verisinden kurulan, sızıntıya karşı korumalı bir erken uyarı sistemi. Her hafta, en büyük 1.000 LINK sahibinden ("balina") hangilerinin token'larının büyük bir kısmını merkezi bir borsaya (CEX) göndermek üzere olduğunu sıralıyor.
 
 > **Ana sonuç.** Her hafta en riskli 50 balinaya uyarı verildiğinde, uyarıların **%17,8**'i 7 gün içinde büyük bir borsa transferiyle sonuçlanıyor. Bu, **rastgele seçimin ~10 katı** ve kalıcılık kuralının (%13,2) anlamlı biçimde üzerinde. Model, son 30 günde borsaya hiç göndermemiş balinaların "beklenmedik" transferlerinin **%23**'ünü de yakalıyor; kural bunları hiç göremiyor. LINK gibi likit bir token'da bu akışlar ertesi günlerin fiyatını **öngörmüyor**; değer, akışın önceden izlenmesinde.

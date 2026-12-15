@@ -2,6 +2,8 @@
 
 **English** · [Türkçe](README.tr.md)
 
+**Live dashboard:** [whale-cex-risk-ilp8fbuzqwaf2zq7loyz4p.streamlit.app](https://whale-cex-risk-ilp8fbuzqwaf2zq7loyz4p.streamlit.app)
+
 A leakage-safe early-warning system that ranks, every week, which of the 1,000 largest LINK holders ("whales") are about to move a large share of their tokens to a centralized exchange (CEX), built from raw Ethereum transfer data.
 
 > **Headline result.** If the 50 highest-risk whales are flagged each week, **17.8%** of those alerts are followed by a large exchange deposit within 7 days: **~10× random selection** and significantly better than a persistence rule (13.2%). The model also catches **23%** of "surprise" deposits by whales that had not touched an exchange in the previous 30 days, which the rule cannot see at all. For a liquid token like LINK these flows do **not** predict next-day prices; the value is in monitoring the flow before it happens.
