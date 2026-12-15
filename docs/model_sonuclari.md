@@ -93,3 +93,33 @@ Script: [src/shap_analysis.py](../src/shap_analysis.py) → `data/processed/shap
 *Yön: özellik değeri ile SHAP katkısı arasındaki sıra korelasyonunun işareti (+: değer arttıkça risk artar).*
 
 **Yorum.** Model ağırlıklı olarak borsa ile yakın zamanlı etkileşime (gönderim ve çekim) ve genel aktivite düzeyine dayanıyor. Bunun yanında iki bağımsız sinyal öne çıkıyor: **yeni cüzdanlar** ve **yükselen piyasa**. `tx_z`'nin yönünün negatif çıkması, tek değişkenli analizdeki ani işlem artışı sinyalinin diğer aktivite özellikleri hesaba katıldıktan sonra zayıfladığını gösteriyor.
+
+## Güvenilirlik ve aşırı öğrenme (overfitting) kontrolü
+
+**1. Eğitim ve test başarısı arasındaki fark** (kalibrasyonsuz Random Forest, PR-AUC):
+
+| Test ayı | Eğitim | Test |
+|---|---:|---:|
+| 2023-10 | 0,666 | 0,320 |
+| 2024-04 | 0,694 | 0,373 |
+| 2024-10 | 0,698 | 0,405 |
+
+Model eğitim verisine testtekinden belirgin biçimde daha iyi uyuyor; yani bir miktar aşırı öğrenme var. Random Forest'ta bu beklenen bir durum (ağaçlar eğitim örneklerini görür). Raporlanan bütün metrikler ise **yalnızca test (örneklem dışı) tahminlerinden** hesaplandığı için bu farktan etkilenmiyor. Fark, daha güçlü düzenlileştirme veya hiperparametre ayarıyla iyileştirme payı olduğunu gösteriyor.
+
+**2. Aylara göre istikrar:** Random Forest, 18 test ayının **18'inde** kural tabanlı yöntemi geçti. Aylık PR-AUC 0,27 ile 0,50 arasında. Zamanla bozulma yok: ilk 9 ayın ortalaması 0,357, son 9 ayın ortalaması 0,349.
+
+**3. Model adresleri mi ezberliyor, davranışı mı öğreniyor?** Örneklem dışı tahminler, adresin test ayından önceki eğitim verisindeki durumuna göre ayrıldı:
+
+| Grup | Gözlem | Pozitif oranı | PR-AUC (kural) | PR-AUC (RF) |
+|---|---:|---:|---:|---:|
+| Eğitimde hiç görülmemiş balinalar | 7.558 | %4,72 | 0,173 | **0,347** |
+| Eğitimde görülmüş, geçmişte borsaya göndermiş | 4.308 | %10,61 | 0,543 | 0,604 |
+| Eğitimde görülmüş, geçmişte hiç göndermemiş | 66.134 | %0,78 | 0,052 | 0,065 |
+
+Model, **eğitimde hiç görmediği balinalarda** da kuralın iki katı başarı gösteriyor (0,347'ye karşı 0,173; temel oranın ~7 katı). Bu, başarının belirli adresleri tanımaktan değil, davranış kalıplarından geldiğini gösteriyor. En zor grup, geçmişte hiç göndermemiş tanıdık balinalar: model temel oranın ~8 katına ulaşıyor ama mutlak başarı düşük.
+
+**4. Kalan riskler:**
+
+- **Model seçimi:** Üç model aynı test dönemi üzerinde karşılaştırıldı ve en iyisi raporlandı. Hiperparametreler önceden sabitlendi, test sonuçlarına göre ayarlanmadı; bu yüzden seçim yanlılığı küçük.
+- **Sonradan bilinen bilgiyle etiketleme:** Yatırma adresi, borsa iç cüzdanı ve kontrat sınıflandırmaları 2022–2024'ün tamamındaki davranışa ve 2026'daki Arkham etiketlerine dayanıyor. Hedef değişken için bu kabul edilebilir (gerçeğin en iyi tanımı). Ancak borsa akışı özellikleri ve balina evreni de bu sınıflandırmayı kullandığı için küçük bir geleceğe bakma etkisi olabilir. Sıkı bir test için sınıflandırmanın her ay yalnızca o aya kadarki veriyle yeniden yapılması gerekir.
+- **Tek token ve tek dönem:** Sonuçlar LINK ve 2023–2024 piyasasına ait.
