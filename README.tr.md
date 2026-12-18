@@ -96,6 +96,6 @@ python src/run_pipeline.py --allow-bigquery
 python -m pytest tests
 ```
 
-BigQuery adımları, `--allow-bigquery` verilmedikçe ve çıktıları eksik olmadıkça asla yeniden çalışmaz (baştan üretim ~513 GB tarar).
+BigQuery adımları, `--allow-bigquery` verilmedikçe ve çıktıları eksik olmadıkça asla yeniden çalışmaz (baştan üretim ana akış için ~513 GB, tek aylık DEX pilotu için ~42 GB tarar).
 
 *Hacettepe Üniversitesi Veri ve Bilgi Mühendisliği tezsiz yüksek lisans dönem projesi. Yatırım tavsiyesi değildir.*

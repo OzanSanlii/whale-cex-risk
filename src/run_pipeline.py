@@ -3,7 +3,7 @@
 Her adımın çıktı dosyaları tanımlıdır; çıktıları zaten var olan adımlar atlanır (--force ile
 yerel adımlar yeniden çalıştırılır). BigQuery kotası harcayan adımlar, çıktıları eksik olsa
 bile yalnızca --allow-bigquery verildiğinde çalışır ve --force'tan etkilenmez: ham veriyi
-yeniden çekmek ~500 GB kotaya mal olur.
+yeniden çekmek ~555 GB kotaya mal olur (ana akış ~513 GB + DEX pilotu ~42 GB).
 
 Çalıştırma:
   python src/run_pipeline.py                  # eksik yerel adımları çalıştır
@@ -55,6 +55,7 @@ STEPS = [
     Step("address_registry", ["build_address_registry.py"], [P / "address_registry.parquet"]),
     Step("prices_link", ["fetch_prices.py"], [R / "link_price_daily.parquet"], note="Binance, ücretsiz"),
     Step("prices_eth", ["fetch_prices.py", "ETHUSDT"], [R / "eth_price_daily.parquet"], note="Binance, ücretsiz"),
+    Step("prices_btc", ["fetch_prices.py", "BTCUSDT"], [R / "btc_price_daily.parquet"], note="Binance, ücretsiz"),
     Step("labels", ["build_labels.py"], [P / "labels.parquet"]),
     Step("bq_stablecoins", ["extract.py", "03_stablecoin_inflows.sql", "stablecoin_inflows_2022_12_2024_12",
                             "--start", "2022-12-01", "--end", "2025-01-01", "--max-gb", "120"],
@@ -67,6 +68,16 @@ STEPS = [
     Step("price_impact", ["price_impact.py"], [], always=True, note="yalnızca konsol çıktısı"),
     Step("app_data", ["export_app_data.py"], [APP / "scores.parquet", APP / "shap.parquet",
                                               APP / "balances.parquet", APP / "weekly.parquet"]),
+    # Ek analizler (docs/rejim_analizi.md, docs/siki_sizinti_testi.md, docs/dex_pilotu.md)
+    Step("regime", ["regime_analysis.py"], [], always=True, note="yalnızca konsol çıktısı"),
+    Step("strict_asof", ["strict_asof.py"], [P / "predictions_strict.parquet"], note="~9 dk"),
+    *[Step(f"bq_{step}", ["extract.py", sql, name, "--start", "2024-03-01", "--end", "2024-04-01",
+                          "--max-gb", gb], [R / f"{name}.parquet"], bigquery=True, note=note)
+      for step, sql, name, gb, note in [
+          ("pilot_link", "06_whale_link_outflows.sql", "pilot_link_out_2024_03", "15", "~10 GB"),
+          ("pilot_value", "07_whale_value_inflows.sql", "pilot_value_in_2024_03", "15", "~8 GB"),
+          ("pilot_eth", "08_whale_eth_inflows.sql", "pilot_eth_in_2024_03", "40", "~25 GB")]],
+    Step("dex_pilot", ["dex_pilot.py"], [], always=True, note="yalnızca konsol çıktısı"),
 ]
 
 

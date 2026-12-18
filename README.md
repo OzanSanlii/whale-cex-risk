@@ -96,6 +96,6 @@ python src/run_pipeline.py --allow-bigquery
 python -m pytest tests
 ```
 
-BigQuery steps never re-run unless `--allow-bigquery` is given and their output is missing (a full rebuild scans ~513 GB).
+BigQuery steps never re-run unless `--allow-bigquery` is given and their output is missing (a full rebuild scans ~513 GB for the main pipeline plus ~42 GB for the one-month DEX pilot).
 
 *Master's term project, Data and Information Engineering, Hacettepe University. Not investment advice.*
