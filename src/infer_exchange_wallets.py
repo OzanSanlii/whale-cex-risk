@@ -42,23 +42,8 @@ MIN_FEEDERS = 50
 COLD_SHARE = 0.9
 
 
-def main() -> None:
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
-    con.execute(f"""
-        CREATE TABLE t AS
-        SELECT block_timestamp AS ts, from_address AS src, to_address AS dst, amount_raw / 1e18 AS amt
-        FROM '{TRANSFERS}' WHERE from_address <> '{ZERO}'
-    """)
-    con.execute(f"""
-        CREATE TABLE known AS                    -- bilinen borsa cüzdanları ve elle doğrulananlar
-        SELECT address, exchange, label, source, category
-        FROM read_csv_auto('{RAW_DIR / 'cex_labels.csv'}')
-        UNION ALL
-        SELECT address, split_part(name, ':', 1), name, 'manual', category
-        FROM read_csv_auto('{OVERRIDES}') WHERE category IN ('exchange', 'unknown_sink')
-    """)
-
+def find_targets(con) -> None:
+    """`t` ve `known` tablolarından toplama noktalarını (`targets`) kurar."""
     # --- 1. Toplama noktaları ve sıcak cüzdanlar ---------------------------------------
     con.execute(f"""
         CREATE TABLE targets AS
@@ -72,16 +57,10 @@ def main() -> None:
         SELECT tgt AS address, COUNT(*) AS feeders, ROUND(SUM(sent) / 1e6, 2) AS mlink
         FROM feeders GROUP BY tgt HAVING COUNT(*) >= {MIN_FEEDERS}
     """)
-    con.sql("SELECT * FROM targets WHERE address NOT IN (SELECT address FROM known) "
-            "ORDER BY feeders DESC").write_csv(str(TARGETS_OUT))
 
-    # Kontrat listesi, toplama noktalarına ihtiyaç duyar (src/flag_contracts.py). İlk
-    # çalıştırmada yalnızca toplama noktaları yazılır; kontratlar çekildikten sonra tekrar çalıştırılır.
-    if not CONTRACTS.exists():
-        print(f"{TARGETS_OUT.name} yazıldı. {CONTRACTS.name} yok: önce src/flag_contracts.py çalıştırılmalı.")
-        return
-    con.execute(f"CREATE TABLE contracts AS SELECT address FROM '{CONTRACTS}'")
 
+def infer_hot_cold(con) -> None:
+    """`targets`, `known`, `contracts` ve `t` tablolarından `hot`, `ex_wallets` ve `cold` tablolarını kurar."""
     con.execute("""
         CREATE TABLE hot AS
         WITH h AS (
@@ -142,14 +121,49 @@ def main() -> None:
           AND (COALESCE(tt.in_all, 0) = 0 OR COALESCE(p.in_ex, 0) >= {COLD_SHARE} * tt.in_all)
     """)
 
-    con.sql(f"""
+
+def extended_labels(con):
+    """Bilinen + çıkarılan borsa cüzdanlarını tek tabloda döndürür (DuckDB ilişkisi)."""
+    return con.sql(f"""
         SELECT address, exchange, label, source, category FROM known
         UNION ALL
         SELECT address, exchange, exchange || ' (çıkarım: sıcak cüzdan)', 'inferred_hot', category FROM hot
         UNION ALL
         SELECT address, exchange, exchange || ' (çıkarım: soğuk cüzdan)', 'inferred_cold', 'exchange' FROM cold
         ORDER BY category, exchange, address
-    """).write_csv(str(OUT))
+    """)
+
+
+def main() -> None:
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    con.execute(f"""
+        CREATE TABLE t AS
+        SELECT block_timestamp AS ts, from_address AS src, to_address AS dst, amount_raw / 1e18 AS amt
+        FROM '{TRANSFERS}' WHERE from_address <> '{ZERO}'
+    """)
+    con.execute(f"""
+        CREATE TABLE known AS                    -- bilinen borsa cüzdanları ve elle doğrulananlar
+        SELECT address, exchange, label, source, category
+        FROM read_csv_auto('{RAW_DIR / 'cex_labels.csv'}')
+        UNION ALL
+        SELECT address, split_part(name, ':', 1), name, 'manual', category
+        FROM read_csv_auto('{OVERRIDES}') WHERE category IN ('exchange', 'unknown_sink')
+    """)
+
+    find_targets(con)
+    con.sql("SELECT * FROM targets WHERE address NOT IN (SELECT address FROM known) "
+            "ORDER BY feeders DESC").write_csv(str(TARGETS_OUT))
+
+    # Kontrat listesi, toplama noktalarına ihtiyaç duyar (src/flag_contracts.py). İlk
+    # çalıştırmada yalnızca toplama noktaları yazılır; kontratlar çekildikten sonra tekrar çalıştırılır.
+    if not CONTRACTS.exists():
+        print(f"{TARGETS_OUT.name} yazıldı. {CONTRACTS.name} yok: önce src/flag_contracts.py çalıştırılmalı.")
+        return
+    con.execute(f"CREATE TABLE contracts AS SELECT address FROM '{CONTRACTS}'")
+
+    infer_hot_cold(con)
+    extended_labels(con).write_csv(str(OUT))
 
     print("Çıkarılan sıcak cüzdanlar:")
     print(con.sql("SELECT category, exchange, COUNT(*) AS adres FROM hot GROUP BY ALL ORDER BY 3 DESC"))

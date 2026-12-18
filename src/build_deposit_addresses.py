@@ -31,18 +31,12 @@ FUNDING_WINDOW = "24 HOUR"
 MAX_RESIDUAL_SHARE = 0.01
 
 
-def main() -> None:
-    t0 = time.time()
-    con = duckdb.connect()
-    con.execute(f"""
-        CREATE TABLE t AS
-        SELECT block_timestamp AS ts, from_address AS src, to_address AS dst,
-               amount_raw / 1e18 AS amount
-        FROM '{TRANSFERS}'
-        WHERE from_address <> '{ZERO}' AND to_address <> '{ZERO}'
-    """)
-    con.execute(f"CREATE TABLE cex AS SELECT * FROM read_csv_auto('{CEX_LABELS}')")
+def detect_deposits(con) -> None:
+    """Bağlantıdaki `t` (transferler) ve `cex` (borsa etiketleri) tablolarından `deposit` tablosunu kurar.
 
+    `t` bir kesim tarihine kadar süzülmüşse (sıkı test, src/strict_asof.py), sonuç yalnızca o
+    tarihe kadar bilinebilecek yatırma adreslerini içerir; 3. koşuldaki bakiye de o tarihteki bakiyedir.
+    """
     con.execute(f"""
         CREATE TABLE deposit AS
         WITH outflows AS (                  -- CEX listesi dışındaki adreslerin tüm gönderimleri
@@ -83,6 +77,22 @@ def main() -> None:
         FROM candidates c JOIN final_balance f USING (address)
         WHERE f.end_balance < {MAX_RESIDUAL_SHARE} * f.received_link   -- koşul 3
     """)
+
+
+
+def main() -> None:
+    t0 = time.time()
+    con = duckdb.connect()
+    con.execute(f"""
+        CREATE TABLE t AS
+        SELECT block_timestamp AS ts, from_address AS src, to_address AS dst,
+               amount_raw / 1e18 AS amount
+        FROM '{TRANSFERS}'
+        WHERE from_address <> '{ZERO}' AND to_address <> '{ZERO}'
+    """)
+    con.execute(f"CREATE TABLE cex AS SELECT * FROM read_csv_auto('{CEX_LABELS}')")
+
+    detect_deposits(con)
 
     rejected = con.sql(f"""
         SELECT COUNT(*) FROM (

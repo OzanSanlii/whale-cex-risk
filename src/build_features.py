@@ -42,18 +42,11 @@ OUT = PROCESSED_DIR / "features.parquet"
 DATA_START = "2022-10-01"
 
 
-def main() -> None:
-    t0 = time.time()
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
-
-    con.execute(f"""CREATE TABLE obs AS
-        SELECT week, address, rank, balance, label, week::TIMESTAMPTZ AS w FROM '{LABELS}'""")
-    con.execute(f"""CREATE TABLE ex AS
-        SELECT address FROM read_csv_auto('{CEX_LABELS}') WHERE category = 'exchange'
-        UNION
-        SELECT address FROM '{PROCESSED_DIR / 'deposit_addresses.parquet'}' WHERE category = 'exchange'""")
-
+def compute_features(con, registry: str = f"'{PROCESSED_DIR / 'address_registry.parquet'}'") -> None:
+    """`obs` (week, address, rank, balance, label, w) ve `ex` (borsa adresleri) tablolarından
+    `features` tablosunu kurar. `registry`: address ve category sütunlu bir tablo ifadesi.
+    Sıkı testte (src/strict_asof.py) `ex` ve `registry` her ay o aya kadar bilinenlerle kurulur.
+    """
     # Evrendeki adreslerin tüm LINK hareketleri (adres açısından)
     con.execute(f"""
         CREATE TABLE ev AS
@@ -176,8 +169,23 @@ def main() -> None:
         JOIN f_stable s USING (week, address)
         JOIN f_market m USING (week)
         LEFT JOIN f_bal b USING (week, address)
-        JOIN '{PROCESSED_DIR / 'address_registry.parquet'}' r USING (address)
+        JOIN {registry} r USING (address)
     """)
+
+
+def main() -> None:
+    t0 = time.time()
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+
+    con.execute(f"""CREATE TABLE obs AS
+        SELECT week, address, rank, balance, label, week::TIMESTAMPTZ AS w FROM '{LABELS}'""")
+    con.execute(f"""CREATE TABLE ex AS
+        SELECT address FROM read_csv_auto('{CEX_LABELS}') WHERE category = 'exchange'
+        UNION
+        SELECT address FROM '{PROCESSED_DIR / 'deposit_addresses.parquet'}' WHERE category = 'exchange'""")
+
+    compute_features(con)
     con.sql("SELECT * FROM features ORDER BY week, rank").write_parquet(str(OUT))
 
     n = con.sql("SELECT COUNT(*) FROM features").fetchone()[0]
