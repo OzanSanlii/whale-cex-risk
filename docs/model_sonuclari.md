@@ -41,7 +41,7 @@ Rejim, LINK'in 30 günlük getirisine göre: düşüş < −%15, yükseliş > +%
 | Yatay | 31 | 446 | 0,291 | 0,355 | 0,379 |
 | Yükseliş | 33 | 746 | 0,223 | 0,291 | 0,310 |
 
-Model her rejimde kural tabanlı yöntemi geçiyor. En iyi sonuç yatay piyasada, en zayıf sonuç düşüşte. Düşüş rejiminde yalnızca 14 hafta ve 137 pozitif olduğu için bu fark bir eğilim olarak okunmalı.
+Model her rejimde kural tabanlı yöntemi geçiyor. Ana tanımda en iyi sonuç yatay piyasada, en zayıf sonuç düşüşte görünüyor; ancak [ayrıntılı rejim analizi](rejim_analizi.md) bu farkın güvenilir olmadığını gösterdi: güven aralıkları örtüşüyor ve rejim tanımı değişince sıralama değişiyor. Düşüş döneminde yalnızca 14 test haftası olduğu için belirsizlik ~1,6 kat daha geniş.
 
 ## Kalibrasyon (`rf`)
 
