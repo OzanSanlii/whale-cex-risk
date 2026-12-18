@@ -17,7 +17,7 @@ import duckdb
 import pyarrow.parquet as pq
 from google.cloud import bigquery
 
-from config import PROCESSED_DIR, PROJECT_ID, RAW_DIR, ROOT, STABLECOINS, TOKENS
+from config import PROCESSED_DIR, PROJECT_ID, RAW_DIR, ROOT, STABLECOINS, TOKENS, VALUE_TOKENS
 from dry_run import ts
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -30,6 +30,8 @@ def build_params(args, sql: str) -> list:
     params = []
     if "@tokens" in sql:
         params.append(bigquery.ArrayQueryParameter("tokens", "STRING", list(TOKENS.values())))
+    if "@value_tokens" in sql:
+        params.append(bigquery.ArrayQueryParameter("value_tokens", "STRING", list(VALUE_TOKENS)))
     if "@stablecoins" in sql:
         params.append(bigquery.ArrayQueryParameter("stablecoins", "STRING", list(STABLECOINS.values())))
     if "@wallets" in sql:  # balina evrenine en az bir kez giren adresler
