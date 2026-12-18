@@ -19,7 +19,7 @@ Borsaya transfer, satış baskısının yaygın kabul gören bir öncü gösterg
 1. **Davranış borsa transferlerini öngörüyor.** Kalibre Random Forest PR-AUC 0,329; kural 0,239 (farkın blok bootstrap %95 güven aralığı: +0,070 – +0,109). 18 test ayının hepsinde kuralı geçiyor.
 2. **Model adresleri değil davranışı öğreniyor.** Eğitimde hiç görülmemiş balinalarda PR-AUC 0,347, kuralda 0,173.
 3. **En belirleyici sinyaller** (SHAP): borsaya son gönderimin yakınlığı, yakın zamanlı borsadan çekim, aktivite düzeyi ve **cüzdan yaşı (yeni cüzdanlar daha riskli)**.
-4. **Balinalar yükselişte satıyor.** LINK 30 günde %15'ten fazla yükseldiğinde haftalık transfer oranı, %15'ten fazla düştüğü dönemlerin iki katından fazla.
+4. **Balinalar yükselişte borsaya daha çok gönderiyor.** LINK 30 günde %15'ten fazla yükseldiğinde haftalık transfer oranı, %15'ten fazla düştüğü dönemlerin iki katından fazla.
 5. **LINK'te öngörücü fiyat etkisi yok.** Chainlink rezervinin Binance'e yaptığı 54 transfer ve en büyük balina transfer günleri üzerine olay çalışması (ETH'ye göre anormal getiri), ertesi gün ve hafta için anlamlı bir etki bulmuyor.
 
 ## Veri ve yöntem
@@ -53,7 +53,7 @@ Test aylarına bakılmadan yapılan hiperparametre ayarı, önceden belirlenen R
 | Problem | Etkisi | Çözüm |
 |---|---|---|
 | Kullanıcı yatırma adresleri açık etiket listelerinde yok | Borsaya giden hacmin %77'si bunlardan geçiyor | Dune yönteminden uyarlanan davranışsal tespit; Arkham'da 6/6 doğrulandı |
-| Borsa sıcak/soğuk cüzdanları etiketlerde eksik | Coinbase'in iç transferi balina satışı gibi görünüyordu; Upbit yatırmaları görünmezdi | Yatırma örüntüleri ve doğrudan borsa akışlarından iç cüzdan çıkarımı, kontrat durumuyla filtrelendi |
+| Borsa sıcak/soğuk cüzdanları etiketlerde eksik | Coinbase'in iç transferi balinanın borsaya transferi gibi görünüyordu; Upbit yatırmaları görünmezdi | Yatırma örüntüleri ve doğrudan borsa akışlarından iç cüzdan çıkarımı, kontrat durumuyla filtrelendi |
 | Etiketsiz kontratlar (MEV/arbitraj botları dahil) balina gibi görünüyor | Satırların %18'i ama pozitiflerin %30'u | Kendi kodu olan kontratlar (botlar, protokoller) fonksiyon imzalarıyla çıkarıldı; proxy cüzdanlar (Safe) tutulup işaretlendi |
 | Chainlink rezerv cüzdanları | 54 düzenli transferle Binance'e 111 M LINK | Modelden çıkarıldı, fiyat etkisinde ayrı vaka olarak incelendi |
 

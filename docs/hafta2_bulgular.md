@@ -114,7 +114,7 @@ Bu, dönemin en büyük tekil "balina → borsa" akışı. `0xd50f…` Safe'i re
 **Sorun.** Arkham kontrolünde en büyük iki etiketsiz "balina"nın **Upbit** (`0x0757…`) ve **Coinbase** (`0x7182…`) soğuk cüzdanı olduğu görüldü. Açık etiket listeleri borsaların iç cüzdanlarında eksik ve bu iki tür hata üretiyor:
 
 - **Sahte pozitif:** Coinbase soğuk cüzdanı iki yıl hareketsiz kaldıktan sonra 3,67 M LINK'i Coinbase'e gönderdi. Bu, "balina borsaya gönderdi" olarak etiketlenecekti.
-- **Kaçan satış:** Upbit soğuk cüzdanını besleyen 17 sıcak cüzdanın hiçbiri listede değildi. Bu yüzden Upbit kullanıcılarının yatırma adresleri hiç bulunamamıştı.
+- **Kaçan transfer:** Upbit soğuk cüzdanını besleyen 17 sıcak cüzdanın hiçbiri listede değildi. Bu yüzden Upbit kullanıcılarının yatırma adresleri hiç bulunamamıştı.
 
 **Yöntem** ([src/flag_contracts.py](../src/flag_contracts.py), [src/infer_exchange_wallets.py](../src/infer_exchange_wallets.py)):
 
@@ -149,7 +149,7 @@ Sonraki tüm adımlar genişletilmiş listeyi (`data/processed/cex_labels_extend
 
 **Düzeltmeler:**
 
-- **Borsası belirlenemeyen toplama noktaları borsa sayılmıyor.** 23 adres `unknown_sink` kategorisine alındı. Bunlara giden 5.599 yatırma adresi benzeri adresin aktarımı (3,2 M LINK) artık satış olarak sayılmıyor; adresler balina evreninden de çıkarıldı.
+- **Borsası belirlenemeyen toplama noktaları borsa sayılmıyor.** 23 adres `unknown_sink` kategorisine alındı. Bunlara giden 5.599 yatırma adresi benzeri adresin aktarımı (3,2 M LINK) artık borsa transferi olarak sayılmıyor; adresler balina evreninden de çıkarıldı.
 - **Soğuk cüzdan kuralı genişletildi.** Dönemde hiç LINK almamış adreslerde yalnızca çıkış koşulu aranıyor: gönderdiğinin ≥%90'ı doğrudan tek bir borsanın iç cüzdanlarına gitmişse soğuk cüzdan. Bu, 2 yıl hareketsiz kalıp tek seferde Coinbase'e 3,67 M LINK gönderen soğuk cüzdan tipini kapsıyor. Soğuk cüzdan sayısı 380'den 390'a çıktı.
 - 7–9 numaralı adresler `reference/address_overrides.csv` dosyasına Coinbase soğuk cüzdanı olarak eklendi.
 

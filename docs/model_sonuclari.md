@@ -1,5 +1,7 @@
 # Model Sonuçları (Walk-Forward Validasyon)
 
+> **Terim notu.** Modelin çıktısı bir **borsaya (CEX) transfer riski**dir, satış tahmini değildir. Borsaya gönderilen token her zaman satılmaz (teminat, saklama, başka bir hesaba aktarım olabilir) ve DEX'te yapılan satışlar bu hedefe girmez. Bu belgede "pozitif", "transfer" ve "beklenmedik transfer" ifadeleri yalnızca borsaya büyük transferi anlatır.
+
 Script: [src/train_evaluate.py](../src/train_evaluate.py) → `data/processed/predictions.parquet`
 
 ## Kurulum
@@ -27,7 +29,7 @@ Script: [src/train_evaluate.py](../src/train_evaluate.py) → `data/processed/pr
 
 **Ölçülebilir sonuç:** Her hafta en riskli 50 balina için uyarı verildiğinde, uyarıların **%17,8'i** 7 gün içinde gerçekten borsaya büyük transferle sonuçlanıyor. Kural tabanlı yöntemde bu oran %13,2, rastgele seçimde %1,7 (~10 kat iyileşme). Bu 50 uyarı, haftanın pozitiflerinin **%57'sini** yakalıyor.
 
-**Modelin asıl katkısı beklenmedik satışlarda.** Kural tabanlı yöntem, yakın zamanda borsaya göndermemiş balinaların satışlarını tanımı gereği hiç yakalayamıyor (%0,1). Random Forest bu pozitiflerin **%23'ünü** ilk 50'ye sokuyor. Proje önerisindeki 1. araştırma sorusunun cevabı: davranış metrikleri, basit kalıcılık kuralının ötesinde anlamlı bir öngörü sağlıyor.
+**Modelin asıl katkısı beklenmedik transferlerde.** Kural tabanlı yöntem, yakın zamanda borsaya göndermemiş balinaların transferlerini tanımı gereği hiç yakalayamıyor (%0,1). Random Forest bu pozitiflerin **%23'ünü** ilk 50'ye sokuyor. Proje önerisindeki 1. araştırma sorusunun cevabı: davranış metrikleri, basit kalıcılık kuralının ötesinde anlamlı bir öngörü sağlıyor.
 
 ## Piyasa rejimine göre (PR-AUC)
 
@@ -160,6 +162,6 @@ Script: [src/tune_evaluate.py](../src/tune_evaluate.py) → `data/processed/pred
 - **Seçilen parametreler aydan aya değişiyor** (ör. Random Forest'ta 5 farklı kombinasyon seçildi). 8 haftalık iç doğrulama kümesinde ~100 pozitif var; kombinasyonlar arasındaki farklar bu gürültünün içinde kalıyor.
 - **Seçimden kaynaklanan iyimserlik:** Seçilen parametrelerin iç doğrulama PR-AUC'u (RF 0,370, LightGBM 0,364) test sonuçlarından yüksek. Bu, aynı kümede seçim yapıp ölçmenin yarattığı beklenen iyimserlik ve test ayının seçimde kullanılmamasının neden önemli olduğunu gösteriyor.
 - **Önceden sabitlenen varsayılan parametreler** (`min_samples_leaf=20`, `max_features="sqrt"`) zaten ızgaranın iyi bölgesinde. Bu, önceki sonuçların şanslı bir parametre seçiminden kaynaklanmadığını da doğruluyor.
-- LightGBM beklenmedik satışlarda daha yüksek bir oran yakaladı (%26,6'ya karşı %23,2), ama genel metriklerde fark yok.
+- LightGBM beklenmedik transferlerde daha yüksek bir oran yakaladı (%26,6'ya karşı %23,2), ama genel metriklerde fark yok.
 
 **Karar:** Son model **varsayılan Random Forest** olarak kalıyor. Daha basit, eşit derecede iyi ve parametreleri test sonuçlarından bağımsız olarak önceden belirlendi.

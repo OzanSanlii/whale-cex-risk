@@ -4,7 +4,7 @@ Neden gerekli: Açık etiket listeleri borsaların iç cüzdanlarında eksik. Ar
 en büyük iki "balina" adayının Upbit ve Coinbase soğuk cüzdanı olduğu görüldü. Eksik iç
 cüzdanlar iki hata üretir:
   * Sahte pozitif: soğuk cüzdandan sıcak cüzdana iç aktarım "balina borsaya gönderdi" sayılır.
-  * Kaçan satış: sıcak cüzdan bilinmeyince o borsanın kullanıcı yatırma adresleri bulunamaz.
+  * Kaçan transfer: sıcak cüzdan bilinmeyince o borsanın kullanıcı yatırma adresleri bulunamaz.
 
 Yöntem (iki adım):
   1. Sıcak cüzdan: En az MIN_FEEDERS adet "yatırma adresi gibi davranan" adresin (LINK'i

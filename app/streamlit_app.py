@@ -192,14 +192,14 @@ with tab_model:
 **Walk-forward validasyon** (18 test ayı, Temmuz 2023 – Aralık 2024, 78.000 örneklem dışı tahmin).
 Her ay, model yalnızca o aydan önceki veriyle yeniden eğitildi; eğitim ile test arasında 1 haftalık boşluk bırakıldı.
 
-| Model | PR-AUC | İlk 50'de isabet | İlk 50'nin yakaladığı pozitifler | Beklenmedik satışlar* |
+| Model | PR-AUC | İlk 50'de isabet | İlk 50'nin yakaladığı pozitifler | Beklenmedik transferler* |
 |---|---:|---:|---:|---:|
 | Rastgele seçim | 0,017 | %1,7 | — | — |
 | Kural: son 30 günde borsaya gönderen | 0,239 | %13,2 | %43,5 | %0,1 |
 | Logistic Regression | 0,308 | %16,4 | %53,0 | %18,1 |
 | **Random Forest (kalibre)** | **0,329** | **%17,8** | **%56,7** | **%23,2** |
 
-\\* Son 30 günde borsaya hiç göndermemiş balinaların satışlarından ilk 50'ye girenlerin oranı.
+\\* Son 30 günde borsaya hiç göndermemiş balinaların borsa transferlerinden ilk 50'ye girenlerin oranı.
 
 Random Forest'ın kurala üstünlüğü haftalara göre blok bootstrap ile anlamlı:
 PR-AUC farkı **+0,090** [%95 GA: 0,070 – 0,109], isabet farkı **+4,6 puan** [3,3 – 5,9].

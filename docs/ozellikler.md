@@ -62,4 +62,4 @@ Genel pozitif oranı %1,57.
 - **Borsadan çekim yapan balina borsaya geri gönderiyor** (%8,3, ortalamanın ~5 katı). Muhtemelen aktif alım-satım yapan ve OTC/piyasa yapıcı benzeri hesaplar.
 - **Stablecoin girişi alanlar daha sık gönderiyor** (%6,3). Satış sonrası stablecoin'in cüzdana dönmesi ile uyumlu.
 - **Ani işlem artışı** (`tx_z > 2`) %10 pozitif oranı ile önemli bir öncü işaret.
-- **Balinalar yükselen piyasada daha çok satıyor:** yükseliş rejiminde pozitif oranı düşüş rejiminin iki katından fazla (%2,09'a karşı %0,95). Kâr realizasyonu davranışıyla tutarlı; 3. araştırma sorusu için ilk bulgu.
+- **Balinalar yükselen piyasada borsaya daha çok gönderiyor:** yükseliş rejiminde pozitif oranı düşüş rejiminin iki katından fazla (%2,09'a karşı %0,95). Kâr realizasyonu davranışıyla tutarlı; 3. araştırma sorusu için ilk bulgu.

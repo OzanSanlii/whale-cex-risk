@@ -48,7 +48,7 @@ Balinalar 730 günün 659'unda borsaya gönderim yaptığı için olay/olay dı�
 | Ertesi gün | −0,025 | 0,50 |
 | Sonraki 7 gün | +0,046 | 0,21 |
 
-Balinaların borsaya daha çok gönderdiği günlerde LINK **aynı gün** piyasaya göre daha zayıf (anlamlı). Ancak bu ilişki **sonraki günlere taşınmıyor**. Aynı gündeki ilişkinin yönü belirsiz: büyük gönderimler fiyatı baskılıyor olabilir, ama balinalar zayıf günlerde de daha çok satıyor olabilir.
+Balinaların borsaya daha çok gönderdiği günlerde LINK **aynı gün** piyasaya göre daha zayıf (anlamlı). Ancak bu ilişki **sonraki günlere taşınmıyor**. Aynı gündeki ilişkinin yönü belirsiz: büyük gönderimler fiyatı baskılıyor olabilir, ama balinalar zayıf günlerde de borsaya daha çok gönderiyor olabilir.
 
 ## Sonuç
 

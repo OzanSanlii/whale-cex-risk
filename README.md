@@ -19,7 +19,7 @@ Exchange deposits are a widely used leading indicator of selling pressure. The p
 1. **Behavior predicts exchange deposits.** A calibrated Random Forest reaches PR-AUC 0.329 vs 0.239 for the rule (block bootstrap 95% CI of the difference: +0.070 to +0.109). It wins in all 18 test months.
 2. **It learns behavior, not addresses.** On whales never seen during training, PR-AUC is 0.347 vs 0.173 for the rule.
 3. **Most predictive signals** (SHAP): recency of the last exchange deposit, recent exchange withdrawals, activity level and **wallet age (new wallets are riskier)**.
-4. **Whales sell into rallies.** Weekly deposit rates are more than twice as high when LINK is up >15% over 30 days than when it is down >15%.
+4. **Whales move LINK to exchanges into rallies.** Weekly deposit rates are more than twice as high when LINK is up >15% over 30 days than when it is down >15%.
 5. **No predictive price impact for LINK.** An event study (abnormal returns vs ETH) of 54 Chainlink treasury transfers to Binance and the largest whale deposit days finds no significant next-day or next-week effect.
 
 ## Data and method
@@ -53,7 +53,7 @@ Hyperparameter tuning (selected without looking at test months) did not beat the
 | Problem | Impact | Fix |
 |---|---|---|
 | User deposit addresses are not in public label lists | 77% of exchange-bound volume goes through them | Behavioral detection adapted from Dune's method; 6/6 confirmed on Arkham |
-| Exchange hot/cold wallets missing from labels | A Coinbase cold-to-hot transfer looked like a whale selling; Upbit deposits were invisible | Inferred internal wallets from deposit patterns and direct exchange flows, filtered by contract status |
+| Exchange hot/cold wallets missing from labels | A Coinbase cold-to-hot transfer looked like a whale deposit; Upbit deposits were invisible | Inferred internal wallets from deposit patterns and direct exchange flows, filtered by contract status |
 | Unlabeled contracts (incl. MEV/arbitrage bots) look like whales | 18% of rows but 30% of positives | Contracts with their own code (bots, protocols) excluded via function signatures; proxy wallets (Safes) kept and flagged |
 | Chainlink treasury wallets | 111M LINK sent to Binance in 54 regular transfers | Excluded from the model, studied separately as a price-impact case |
 
