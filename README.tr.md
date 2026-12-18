@@ -19,8 +19,10 @@ Borsaya transfer, satış baskısının yaygın kabul gören bir öncü gösterg
 1. **Davranış borsa transferlerini öngörüyor.** Kalibre Random Forest PR-AUC 0,329; kural 0,239 (farkın blok bootstrap %95 güven aralığı: +0,070 – +0,109). 18 test ayının hepsinde kuralı geçiyor.
 2. **Model adresleri değil davranışı öğreniyor.** Eğitimde hiç görülmemiş balinalarda PR-AUC 0,347, kuralda 0,173.
 3. **En belirleyici sinyaller** (SHAP): borsaya son gönderimin yakınlığı, yakın zamanlı borsadan çekim, aktivite düzeyi ve **cüzdan yaşı (yeni cüzdanlar daha riskli)**.
-4. **Balinalar yükselişte borsaya daha çok gönderiyor.** LINK 30 günde %15'ten fazla yükseldiğinde haftalık transfer oranı, %15'ten fazla düştüğü dönemlerin iki katından fazla.
+4. **Balinalar yükselişte borsaya daha çok gönderiyor.** LINK 30 günde yükseldiğinde haftalık transfer oranı, düştüğü dönemlerin yaklaşık iki katı; denenen bütün 30 günlük rejim tanımlarında (LINK veya BTC, ±%10/15/20) geçerli. Modelin başarısında ise rejimler arasında güvenilir bir fark yok ([rejim analizi](docs/rejim_analizi.md)).
 5. **LINK'te öngörücü fiyat etkisi yok.** Chainlink rezervinin Binance'e yaptığı 54 transfer ve en büyük balina transfer günleri üzerine olay çalışması (ETH'ye göre anormal getiri), ertesi gün ve hafta için anlamlı bir etki bulmuyor.
+6. **Sonuçlar geleceğe bakan etiketlerden gelmiyor.** Borsa ve yatırma adresi sınıflandırması her ay yalnızca o tarihe kadar bilinenle yeniden yapıldığında (sıkı test), aynı balina-haftalarda PR-AUC farkı −0,009 (%95 GA −0,031 – +0,012) ([sıkı test](docs/siki_sizinti_testi.md)).
+7. **DEX satışları borsa transferlerinin yanında küçük.** Aynı işlemdeki akışlardan swap tespit eden tek aylık pilot (LINK çıkışı, stablecoin/ETH girişi), balinaların DEX satışlarını borsa transfer hacminin ~%3'ü olarak ölçüyor; çoğu stablecoin karşılığı ([DEX pilotu](docs/dex_pilotu.md)).
 
 ## Veri ve yöntem
 
@@ -59,7 +61,7 @@ Test aylarına bakılmadan yapılan hiperparametre ayarı, önceden belirlenen R
 
 ## Sınırlamalar
 
-Tek token (LINK) ve tek dönem (2023–2024). Hedef değişken bir vekil: borsaya transfer her zaman satış değil, DEX satışları ölçülmüyor. Adres sınıflandırmaları dönemin tamamındaki davranışa ve güncel Arkham etiketlerine dayanıyor; bu, özelliklere küçük bir geleceğe bakma etkisi sokabilir. Ayrıntılar: [docs/model_sonuclari.md](docs/model_sonuclari.md).
+Tek token (LINK) ve tek dönem (2023–2024); düşüş piyasası haftaları az. Model **satışı değil, borsaya transfer riskini** tahmin ediyor: borsaya transfer her zaman satış değil, DEX satışları hedefin dışında (yalnızca tek aylık pilotta borsa hacminin ~%3'ü olarak ölçüldü). Borsa cüzdanı ve yatırma adresi tespiti sezgisel; küçük bir elle kontrol örneklemiyle doğrulandı. Ayrıntılar: [docs/model_sonuclari.md](docs/model_sonuclari.md).
 
 ## Repo yapısı
 

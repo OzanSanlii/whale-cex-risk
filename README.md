@@ -19,8 +19,10 @@ Exchange deposits are a widely used leading indicator of selling pressure. The p
 1. **Behavior predicts exchange deposits.** A calibrated Random Forest reaches PR-AUC 0.329 vs 0.239 for the rule (block bootstrap 95% CI of the difference: +0.070 to +0.109). It wins in all 18 test months.
 2. **It learns behavior, not addresses.** On whales never seen during training, PR-AUC is 0.347 vs 0.173 for the rule.
 3. **Most predictive signals** (SHAP): recency of the last exchange deposit, recent exchange withdrawals, activity level and **wallet age (new wallets are riskier)**.
-4. **Whales move LINK to exchanges into rallies.** Weekly deposit rates are more than twice as high when LINK is up >15% over 30 days than when it is down >15%.
+4. **Whales move LINK to exchanges into rallies.** Weekly deposit rates are about twice as high when LINK is up over 30 days than when it is down; this holds for every 30-day regime definition tested (LINK or BTC, ±10/15/20%). Model accuracy, by contrast, shows no reliable difference across regimes ([regime analysis](docs/rejim_analizi.md)).
 5. **No predictive price impact for LINK.** An event study (abnormal returns vs ETH) of 54 Chainlink treasury transfers to Binance and the largest whale deposit days finds no significant next-day or next-week effect.
+6. **Not driven by look-ahead labels.** Re-running the walk-forward with exchange and deposit-address classifications rebuilt each month from only what was known at the time (strict as-of test) changes PR-AUC on the same whale-weeks by −0.009 (95% CI −0.031 to +0.012) ([strict test](docs/siki_sizinti_testi.md)).
+7. **DEX selling is small next to exchange deposits.** A one-month pilot that detects swaps from same-transaction flows (LINK out, stablecoin/ETH in) finds whale DEX sales at ~3% of their exchange-deposit volume, mostly against stablecoins ([DEX pilot](docs/dex_pilotu.md)).
 
 ## Data and method
 
@@ -59,7 +61,7 @@ Hyperparameter tuning (selected without looking at test months) did not beat the
 
 ## Limitations
 
-Single token (LINK) and period (2023–2024). The target is a proxy: an exchange deposit is not always a sale, and DEX sales are not measured. Address classifications use full-period behavior and current Arkham labels, which may leak a small amount of future information into features. Details: [docs/model_sonuclari.md](docs/model_sonuclari.md).
+Single token (LINK) and period (2023–2024), with few bear-market weeks. The model predicts **exchange-transfer risk, not sales**: an exchange deposit is not always a sale, and DEX sales are outside the target (measured at ~3% of exchange volume in a one-month pilot only). Exchange-wallet and deposit-address detection is heuristic, validated on a small manual sample. Details: [docs/model_sonuclari.md](docs/model_sonuclari.md).
 
 ## Repository
 
