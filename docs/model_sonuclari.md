@@ -123,7 +123,7 @@ Model, **eğitimde hiç görmediği balinalarda** da kuralın iki katı başarı
 **4. Kalan riskler:**
 
 - **Model seçimi:** Üç model aynı test dönemi üzerinde karşılaştırıldı ve en iyisi raporlandı. Hiperparametreler önceden sabitlendi, test sonuçlarına göre ayarlanmadı; bu yüzden seçim yanlılığı küçük.
-- **Sonradan bilinen bilgiyle etiketleme:** Yatırma adresi, borsa iç cüzdanı ve kontrat sınıflandırmaları 2022–2024'ün tamamındaki davranışa ve 2026'daki Arkham etiketlerine dayanıyor. Hedef değişken için bu kabul edilebilir (gerçeğin en iyi tanımı). Ancak borsa akışı özellikleri ve balina evreni de bu sınıflandırmayı kullandığı için küçük bir geleceğe bakma etkisi olabilir. Sıkı bir test için sınıflandırmanın her ay yalnızca o aya kadarki veriyle yeniden yapılması gerekir.
+- **Sonradan bilinen bilgiyle etiketleme (test edildi):** Adres sınıflandırmaları her test ayı için yalnızca o tarihe kadar bilinen bilgiyle yeniden yapıldı ([sıkı sızıntı testi](siki_sizinti_testi.md)). Aynı balina-haftalar üzerinde PR-AUC farkı −0,009 [%95 GA: −0,031; +0,012], anlamlı değil. Raporlanan sonuçlar bu sızıntıdan kaynaklanmıyor.
 - **Tek token ve tek dönem:** Sonuçlar LINK ve 2023–2024 piyasasına ait.
 
 ## Hiperparametre ayarı
