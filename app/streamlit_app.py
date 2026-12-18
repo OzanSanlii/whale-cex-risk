@@ -60,7 +60,8 @@ st.caption(
     "Her hafta, LINK'in en büyük 1.000 sahibinin önümüzdeki 7 gün içinde bakiyesinin ≥%20'sini ve "
     "≥100.000 $ değerinde LINK'i bir borsaya gönderme olasılığı. Skorlar örneklem dışıdır: her hafta "
     "yalnızca o haftadan önceki veriyle eğitilmiş modelden gelir (Temmuz 2023 – Aralık 2024). "
-    "Yatırım tavsiyesi değildir."
+    "Bu bir satış tahmini değil, borsaya transfer riskidir; DEX'te yapılan satışlar kapsam dışıdır "
+    "(Mart 2024 pilotunda borsa transfer hacminin ~%3'ü). Yatırım tavsiyesi değildir."
 )
 
 tab_rank, tab_wallet, tab_market, tab_model = st.tabs(
@@ -177,7 +178,10 @@ with tab_market:
                     .properties(height=320, title="Haftalık beklenen ve gerçekleşen borsa göndericileri ile LINK fiyatı (kesikli)"),
                     use_container_width=True)
     st.caption("Fiyat etkisi analizinde, balina gönderimlerinin sonraki günlerin fiyatını öngördüğüne dair anlamlı "
-               "bir kanıt bulunmadı. Balinaların yükselen piyasada daha sık borsaya gönderdiği ise görülüyor.")
+               "bir kanıt bulunmadı. Balinalar ise yükselen piyasada daha sık borsaya gönderiyor: haftalık "
+               "transfer oranı yükselişte (LINK 30 günde > +%15) %2,09, düşüşte (< −%15) %0,95. Fark denenen "
+               "bütün 30 günlük rejim tanımlarında anlamlı; modelin başarısında ise rejimler arasında güvenilir "
+               "bir fark yok.")
 
     st.altair_chart(
         alt.Chart(weekly).mark_bar(color="#2ca02c").encode(
@@ -198,6 +202,7 @@ Her ay, model yalnızca o aydan önceki veriyle yeniden eğitildi; eğitim ile t
 | Kural: son 30 günde borsaya gönderen | 0,239 | %13,2 | %43,5 | %0,1 |
 | Logistic Regression | 0,308 | %16,4 | %53,0 | %18,1 |
 | **Random Forest (kalibre)** | **0,329** | **%17,8** | **%56,7** | **%23,2** |
+| LightGBM (ayarlı) | 0,319 | %17,8 | %56,9 | %26,6 |
 
 \\* Son 30 günde borsaya hiç göndermemiş balinaların borsa transferlerinden ilk 50'ye girenlerin oranı.
 
@@ -210,5 +215,16 @@ Bu yüzden panel, parametreleri önceden sabitlenmiş varsayılan Random Forest'
 
 **Eğitimde hiç görülmemiş balinalarda** da model kuralın iki katı başarılı (PR-AUC 0,347'ye karşı 0,173):
 başarı belirli adresleri tanımaktan değil, davranış kalıplarından geliyor.
+
+**Sıkı sızıntı testi:** Borsa cüzdanı ve yatırma adresi sınıflandırması her test ayı için yalnızca o tarihe
+kadar bilinen bilgiyle baştan yapıldığında, aynı balina-haftalarda PR-AUC 0,326'dan 0,317'ye iniyor:
+fark **−0,009** [%95 GA: −0,031; +0,012], anlamlı değil. Yani sonuçlar, sınıflandırmada geleceğe
+bakılmasından kaynaklanmıyor.
 """)
-    st.caption("Ayrıntılar ve sınırlamalar: docs/model_sonuclari.md, docs/fiyat_etkisi.md")
+    DOCS = "https://github.com/OzanSanlii/whale-cex-risk/blob/main/docs/"
+    st.caption(
+        "Ayrıntılar ve sınırlamalar: "
+        + " · ".join(f"[{n}]({DOCS}{f})" for n, f in [
+            ("Model sonuçları", "model_sonuclari.md"), ("Fiyat etkisi", "fiyat_etkisi.md"),
+            ("Piyasa rejimi", "rejim_analizi.md"), ("Sıkı sızıntı testi", "siki_sizinti_testi.md"),
+            ("DEX pilotu", "dex_pilotu.md")]))
