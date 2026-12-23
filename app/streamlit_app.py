@@ -57,11 +57,11 @@ weeks = sorted(scores.week.unique(), reverse=True)
 
 st.title("🐋 LINK Balinaları: Borsaya Transfer Riski")
 st.caption(
-    "Her hafta, LINK'in en büyük 1.000 sahibinin önümüzdeki 7 gün içinde bakiyesinin ≥%20'sini ve "
-    "≥100.000 $ değerinde LINK'i bir borsaya gönderme olasılığı. Skorlar örneklem dışıdır: her hafta "
-    "yalnızca o haftadan önceki veriyle eğitilmiş modelden gelir (Temmuz 2023 – Aralık 2024). "
+    "Her hafta, LINK tokeninin en büyük 1.000 cüzdan sahibinin önümüzdeki 7 gün içinde bakiyesinin ≥%20'sini ve "
+    "≥100.000 $ değerinde LINK'i bir borsaya gönderme olasılığını gösterir. Skorlar örneklem dışıdır: her hafta "
+    "yalnızca o haftadan önceki veriyle eğitilmiş modelden elde edilir (Temmuz 2023 – Aralık 2024). "
     "Bu bir satış tahmini değil, borsaya transfer riskidir; DEX'te yapılan satışlar kapsam dışıdır "
-    "(Mart 2024 pilotunda borsa transfer hacminin ~%3'ü). Yatırım tavsiyesi değildir."
+    "(Mart 2024 pilotunda borsa transfer hacminin ~%3'ü)."
 )
 
 tab_rank, tab_wallet, tab_market, tab_model = st.tabs(
@@ -71,15 +71,15 @@ tab_rank, tab_wallet, tab_market, tab_model = st.tabs(
 with tab_rank:
     c1, c2 = st.columns([1, 2])
     week = c1.selectbox("Hafta (başlangıç)", weeks, format_func=lambda d: f"{d:%d.%m.%Y}")
-    top_n = c2.slider("Gösterilecek balina sayısı", 10, 200, 50, step=10)
+    top_n = c2.slider("Gösterilecek balina cüzdan sayısı", 10, 200, 50, step=10)
 
     wk = scores[scores.week == week].sort_values("risk", ascending=False).reset_index(drop=True)
     w = weekly.set_index("week").loc[week]
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Beklenen gönderici", f"{w.expected_senders:.1f}", help="1.000 balinanın risk skorlarının toplamı")
+    m1.metric("Beklenen gönderici", f"{w.expected_senders:.1f}", help="1.000 balina cüzdanının risk skorlarının toplamı")
     m2.metric("Gerçekleşen gönderici", int(w.actual_senders))
     m3.metric("İlk 50'de isabet", f"%{100 * w.precision_at_50:.0f}",
-              help="Bu hafta en riskli 50 balinadan kaçı gerçekten borsaya gönderdi")
+              help="Bu hafta en riskli 50 balinadan kaçı gerçekten borsaya tokeni transfer etti")
     m4.metric("LINK fiyatı (hafta başı)", f"${w.link_close:.2f}")
 
     table = wk.head(top_n).assign(
@@ -100,7 +100,7 @@ with tab_rank:
             "balance_usd": st.column_config.NumberColumn("Bakiye ($)", format="$%,.0f"),
             "kategori": "Tür",
             "days_since_cex_send": st.column_config.NumberColumn("Borsaya son gönderim (gün önce)"),
-            "gerceklesti": "7 günde borsaya gönderdi mi?",
+            "gerceklesti": "7 günde borsaya token gönderdi mi?",
             "cex_sent_link": st.column_config.NumberColumn("Gönderilen (LINK)", format="%,.0f"),
         },
     )
@@ -130,7 +130,7 @@ with tab_wallet:
         sent = base.transform_filter("datum.label == 1").mark_point(filled=True, size=70, color="#d62728").encode(
             y="risk:Q", tooltip=[alt.Tooltip("week:T", title="Hafta"),
                                  alt.Tooltip("cex_sent_link:Q", format=",.0f", title="Borsaya gönderilen LINK")])
-        st.altair_chart((risk_line + sent).properties(height=240, title="Risk skoru (kırmızı: 7 gün içinde borsaya gönderdi)"),
+        st.altair_chart((risk_line + sent).properties(height=240, title="Risk skoru (kırmızı: 7 gün içinde borsaya token gönderdi)"),
                         use_container_width=True)
 
         bal = balances[balances.address == query]
@@ -140,7 +140,7 @@ with tab_wallet:
                 tooltip=[alt.Tooltip("week:T", title="Hafta"), alt.Tooltip("balance:Q", format=",.0f", title="Bakiye")])
             .properties(height=180, title="Bakiye (hafta başı)"), use_container_width=True)
 
-        st.subheader("Bu haftanın riski neden böyle? (SHAP)")
+        st.subheader("Bu haftanın risk skorları (SHAP)")
         sel_week = st.selectbox("Hafta", list(hist.week[::-1]), format_func=lambda d: f"{d:%d.%m.%Y}",
                                 key="shap_week")
         row = shap[(shap.address == query) & (shap.week == sel_week)]
@@ -159,8 +159,8 @@ with tab_wallet:
                     tooltip=[alt.Tooltip("ozellik:N", title="Özellik"), alt.Tooltip("deger:Q", format=",.3g", title="Değer"),
                              alt.Tooltip("katki:Q", format="+.3f", title="Katkı")])
                 .properties(height=260), use_container_width=True)
-            st.caption("Kırmızı çubuklar riski artıran, mavi çubuklar azaltan etkenlerdir. Katkılar, kalibrasyon "
-                       "öncesi model skoruna göredir; sıralama ve yön kalibre skorla aynıdır.")
+            st.caption("Kırmızı çubuklar riski artıran, mavi çubuklar azaltan etkenlerdir. "
+                       )
 
 # --- Piyasa görünümü ---------------------------------------------------------------------
 with tab_market:
@@ -178,7 +178,7 @@ with tab_market:
                     .properties(height=320, title="Haftalık beklenen ve gerçekleşen borsa göndericileri ile LINK fiyatı (kesikli)"),
                     use_container_width=True)
     st.caption("Fiyat etkisi analizinde, balina gönderimlerinin sonraki günlerin fiyatını öngördüğüne dair anlamlı "
-               "bir kanıt bulunmadı. Balinalar ise yükselen piyasada daha sık borsaya gönderiyor: haftalık "
+               "bir kanıt bulunmadı. Balinalar ise yükselen piyasada daha sık borsaya token transferi yapıyor: haftalık "
                "transfer oranı yükselişte (LINK 30 günde > +%15) %2,09, düşüşte (< −%15) %0,95. Fark denenen "
                "bütün 30 günlük rejim tanımlarında anlamlı; modelin başarısında ise rejimler arasında güvenilir "
                "bir fark yok.")
@@ -193,7 +193,7 @@ with tab_market:
 # --- Model performansı -------------------------------------------------------------------
 with tab_model:
     st.markdown("""
-**Walk-forward validasyon** (18 test ayı, Temmuz 2023 – Aralık 2024, 78.000 örneklem dışı tahmin).
+**Walk-forward validasyon** (18 aylık test süresi , Temmuz 2023 – Aralık 2024, 78.000 örneklem dışı tahmin).
 Her ay, model yalnızca o aydan önceki veriyle yeniden eğitildi; eğitim ile test arasında 1 haftalık boşluk bırakıldı.
 
 | Model | PR-AUC | İlk 50'de isabet | İlk 50'nin yakaladığı pozitifler | Beklenmedik transferler* |
